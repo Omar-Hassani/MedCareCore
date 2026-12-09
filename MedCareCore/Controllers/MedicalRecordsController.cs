@@ -1,4 +1,5 @@
-﻿using MedCareCore.IRepository;
+﻿using static MedCareCore.Localization.JsonStringLocalizer;
+using MedCareCore.IRepository;
 using MedCareCore.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -32,21 +33,14 @@ namespace MedCareCore.Controllers
         // 2. شاشة إضافة سجل طبي مخصص لموعد معين (GET)
         public IActionResult Create()
         {
-            ViewBag.AppointmentList = _unitOfWork.Appointment.GetAll("Patient,Doctor") // مررنا النص فقط كمعامل أول وحيد
-                 .Where(u => u.Status == "Confirmed" || u.Status == "Pending") // الفلترة تتم هنا في الـ Memory
-                 .Select(u => new SelectListItem
-                 {
-                     Text = $"Patient: {u.Patient.Name} | Doctor: {u.Doctor.Name} ({u.AppointmentDate:g})",
-                     Value = u.Id.ToString()
-                 });
-
+            ViewBag.AppointmentList = GetOpenAppointmentList();
             return View(new MedicalRecord());
         }
 
         // 3. حفظ السجل الطبي وتحديث حالة الموعد تلقائياً إلى Completed (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(MedicalRecord obj, IFormFile? uploadedFile) // 💡 إضافة باراميتر استقبال الملف
+        public async Task<IActionResult> Create(MedicalRecord obj, IFormFile? uploadedFile) // 💡 إضافة باراميتر استقبال الملف
         {
             // إزالة فحص كائن الموعد الكامل لمنع فشل الـ Validation تلقائياً
             ModelState.Remove("Appointment");
@@ -90,28 +84,39 @@ namespace MedCareCore.Controllers
                     _unitOfWork.Appointment.Update(appointment);
                 }
 
+                _unitOfWork.Save();
+
                 // 🔥 [إطلاق التنبيه تلقائياً] إرسال بريد للمريض يفيد باكتمل طبيبه لكتابة تقريره
+                // ملاحظة: يتم الاستدعاء بعد الحفظ وبشكل await (وليس Task.Run) لأن الخدمة تستخدم نفس الـ DbContext
+                // ولا يجوز استخدامه من خيطين في نفس الوقت أو بعد انتهاء الطلب
                 if (appointment != null && appointment.Patient != null && !string.IsNullOrEmpty(appointment.Patient.Email))
                 {
                     string subject = "MedCare - Medical Consultation Completed";
                     string message = $"Dear {appointment.Patient.Name},\n\nYour consultation with Dr. {appointment.Doctor?.Name} on {appointment.AppointmentDate:g} has been completed. Your digital prescription and diagnosis report are now available in your file.\n\nBest Regards,\nMedCare Team.";
 
-                    // استدعاء الخدمة بدون تجميد السيرفر (Fire and Forget or Async)
-                    Task.Run(() => _notificationService.SendEmailNotificationAsync(appointment.Patient.Email, subject, message));
+                    await _notificationService.SendEmailNotificationAsync(appointment.Patient.Email, subject, message);
                 }
 
-                _unitOfWork.Save();
+                TempData["success"] = Translate("Consultation record saved successfully.");
+
                 return RedirectToAction(nameof(Index));
             }
 
             // إعادة ملء القائمة في حال الفشل
-            ViewBag.AppointmentList = _unitOfWork.Appointment.GetAll(includeProperties: "Patient,Doctor").Select(u => new SelectListItem
-            {
-                Text = $"Patient: {u.Patient.Name} | {u.AppointmentDate:g}",
-                Value = u.Id.ToString()
-            });
+            ViewBag.AppointmentList = GetOpenAppointmentList();
             return View(obj);
         }
+
+        // قائمة المواعيد المفتوحة (مؤكدة أو قيد الانتظار) لربطها بسجل طبي جديد
+        private IEnumerable<SelectListItem> GetOpenAppointmentList() =>
+            _unitOfWork.Appointment.GetAll("Patient,Doctor")
+                .Where(u => u.Status == "Confirmed" || u.Status == "Pending")
+                .OrderBy(u => u.AppointmentDate)
+                .Select(u => new SelectListItem
+                {
+                    Text = $"{u.Patient.Name} · {Translate("Dr.")} {u.Doctor.Name} · {u.AppointmentDate:dd MMM yyyy, hh:mm tt}",
+                    Value = u.Id.ToString()
+                }).ToList();
 
         // 4. شاشة تفاصيل السجل الطبي الكامل (Details - GET)
         public IActionResult Details(int? id)
@@ -141,7 +146,7 @@ namespace MedCareCore.Controllers
             ViewBag.AppointmentList = _unitOfWork.Appointment.GetAll(includeProperties: "Patient,Doctor")
                 .Select(u => new SelectListItem
                 {
-                    Text = $"Patient: {u.Patient.Name} | Date: {u.AppointmentDate:g}",
+                    Text = $"{u.Patient.Name} · {Translate("Dr.")} {u.Doctor.Name} · {u.AppointmentDate:dd MMM yyyy, hh:mm tt}",
                     Value = u.Id.ToString()
                 });
 
@@ -211,13 +216,14 @@ namespace MedCareCore.Controllers
                 // الآن التحديث سيتم بسلاسة مطلقة وبدون أي خطأ تتبع!
                 _unitOfWork.MedicalRecord.Update(obj);
                 _unitOfWork.Save();
+                TempData["success"] = Translate("Medical record updated successfully.");
                 return RedirectToAction(nameof(Index));
             }
 
             ViewBag.AppointmentList = _unitOfWork.Appointment.GetAll(includeProperties: "Patient,Doctor")
                 .Select(u => new SelectListItem
                 {
-                    Text = $"Patient: {u.Patient.Name} | Date: {u.AppointmentDate:g}",
+                    Text = $"{u.Patient.Name} · {Translate("Dr.")} {u.Doctor.Name} · {u.AppointmentDate:dd MMM yyyy, hh:mm tt}",
                     Value = u.Id.ToString()
                 });
 
@@ -249,6 +255,7 @@ namespace MedCareCore.Controllers
 
             _unitOfWork.MedicalRecord.Remove(obj);
             _unitOfWork.Save();
+            TempData["success"] = Translate("Medical record deleted.");
             return RedirectToAction(nameof(Index));
         }
 

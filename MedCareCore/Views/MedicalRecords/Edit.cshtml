@@ -1,84 +1,59 @@
 ﻿@model MedCareCore.Models.MedicalRecord
-
 @{
-    ViewData["Title"] = "Modify Medical Record";
+    ViewData["Title"] = L["Edit medical record"].Value;
+    var appts = ViewBag.AppointmentList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var linked = appts.FirstOrDefault(a => a.Value == Model.AppointmentId.ToString())?.Text ?? $"#{Model.AppointmentId}";
 }
 
-<div class="container p-3">
-    <form method="post" enctype="multipart/form-data">
-        <input asp-for="Id" hidden />
-        <input asp-for="CreatedAt" hidden />
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">@L["Medical Records"]</a></li>
+                <li class="breadcrumb-item active" dir="ltr">#REC-@Model.Id.ToString("D4")</li>
+            </ol>
+        </nav>
+        <h1>@L["Edit consultation sheet"]</h1>
+        <p>@L["Update the diagnosis, prescription or attachments for this record."]</p>
+    </div>
+</div>
 
-        <input type="hidden" asp-for="AttachmentFilePath" />
+<form method="post" enctype="multipart/form-data" novalidate>
+    <input asp-for="Id" type="hidden" />
+    <input type="hidden" name="CreatedAt" value="@Model.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")" />
+    <input asp-for="AttachmentFilePath" type="hidden" />
+    <input asp-for="AppointmentId" type="hidden" />
 
-        <div class="border p-4 mt-4 card shadow-sm border-0">
-            <div class="border-bottom pb-2 mb-4">
-                <h2 class="text-primary"><i class="bi bi-eraser-fill"></i> Modify Consultation Sheet</h2>
-                <p class="text-muted mb-0">Update diagnosis or prescription details for this existing clinical entry.</p>
-            </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-body">
+                    <div asp-validation-summary="ModelOnly" class="mb-3"></div>
 
-            <div class="text-danger mb-3" asp-validation-summary="All"></div>
-
-            <div class="mb-4">
-                <label class="form-label fw-bold text-muted">Linked Appointment (Locked for Integrity)</label>
-                <select class="form-select bg-light text-dark" style="pointer-events: none;" readonly asp-for="AppointmentId" asp-items="@(ViewBag.AppointmentList as IEnumerable<SelectListItem>)"></select>
-                <input type="hidden" asp-for="AppointmentId" />
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label fw-bold" asp-for="Diagnosis"></label>
-                <textarea class="form-control" rows="3" asp-for="Diagnosis"></textarea>
-                <span class="text-danger" asp-validation-for="Diagnosis"></span>
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label fw-bold" asp-for="Prescription"></label>
-                <textarea class="form-control font-monospace" rows="4" asp-for="Prescription"></textarea>
-                <span class="text-danger" asp-validation-for="Prescription"></span>
-            </div>
-
-            <div class="row">
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold text-secondary">
-                            <i class="bi bi-file-earmark-arrow-up-fill text-primary"></i> رفع المرفقات الطبية (صور أشعة، تحاليل PDF)
-                        </label>
-
-                        <input class="form-control shadow-sm border-primary-subtle" type="file" name="uploadedFile" accept=".pdf,.jpg,.jpeg,.png" />
-
-                        @if (!string.IsNullOrEmpty(Model.AttachmentFilePath))
-                        {
-                            <div class="text-success small mt-1fw-bold">
-                                <i class="bi bi-paperclip"></i> يوجد ملف مرفق مسبقاً لهذا السجل الطبي في النظام.
-                            </div>
-                        }
-
-                        <div class="form-text text-muted small mt-1">
-                            * الصيغ المسموح بها: PDF, JPG, PNG. يتم تشفير اسم الملف وتخزينه بشكل آمن على السيرفر.
+                    <h6 class="section-title"><i class="bi bi-calendar-check"></i> @L["Appointment"]</h6>
+                    <div class="mb-4">
+                        <label class="form-label">@L["Linked appointment"] <span class="soft-badge ms-1"><i class="bi bi-lock"></i> @L["Locked"]</span></label>
+                        <div class="input-icon">
+                            <i class="bi bi-calendar2-week"></i>
+                            <input class="form-control" value="@linked" disabled />
                         </div>
                     </div>
-                </div>
 
-                <div class="col-md-6 mb-3">
-                    <label class="form-label fw-bold" asp-for="FollowUpNotes"></label>
-                    <input class="form-control" asp-for="FollowUpNotes" />
-                    <span class="text-danger" asp-validation-for="FollowUpNotes"></span>
-                </div>
-            </div>
-
-            <div class="row pt-3 border-top mt-4">
-                <div class="col-6 col-md-3">
-                    <button class="btn btn-primary form-control shadow-sm" type="submit">
-                        <i class="bi bi-save"></i> Save Changes
-                    </button>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a class="btn btn-outline-secondary form-control" asp-action="Index">Cancel</a>
+                    <partial name="_RecordFields" model="Model" />
                 </div>
             </div>
         </div>
-    </form>
-</div>
+
+        <div class="col-lg-4">
+            <div class="panel" style="position:sticky; top:90px">
+                <div class="panel-body d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" data-loading="@L["Saving…"]"><i class="bi bi-check2"></i> @L["Save changes"]</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">@L["Cancel"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

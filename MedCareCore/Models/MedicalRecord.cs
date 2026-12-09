@@ -9,7 +9,8 @@ namespace MedCareCore.Models
         public int Id { get; set; }
 
         // ربط السجل بالموعد الذي تمت فيه الزيارة
-        [Required]
+        [Required(ErrorMessage = "The {0} field is required.")]
+        [Display(Name = "Appointment")]
         public int AppointmentId { get; set; }
 
         [ForeignKey("AppointmentId")]
@@ -31,7 +32,7 @@ namespace MedCareCore.Models
 
         // ملاحظات إضافية أو موعد المراجعة القادم
         [Display(Name = "Follow-up Notes")]
-        public string FollowUpNotes { get; set; }
+        public string? FollowUpNotes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }

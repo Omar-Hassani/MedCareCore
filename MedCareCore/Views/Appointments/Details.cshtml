@@ -1,78 +1,73 @@
 ﻿@model MedCareCore.Models.Appointment
-
 @{
-    ViewData["Title"] = "Appointment Details";
+    ViewData["Title"] = L["Appointment details"].Value;
 }
 
-<div class="container p-3">
-    <div class="card shadow-sm border-0 mt-4">
-        <div class="card-header bg-secondary bg-gradient text-white p-3">
-            <div class="row">
-                <div class="col-6">
-                    <h3 class="mb-0"><i class="bi bi-info-circle"></i> Appointment Sheet</h3>
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">@L["Appointments"]</a></li>
+                <li class="breadcrumb-item active" dir="ltr">#APT-@Model.Id.ToString("D4")</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <h1>@L["Appointment"] <span dir="ltr">#APT-@Model.Id.ToString("D4")</span></h1>
+            <partial name="_StatusBadge" model="Model.Status" />
+        </div>
+        <p><i class="bi bi-calendar-event"></i> @Model.AppointmentDate.ToString("dddd, dd MMMM yyyy · hh:mm tt")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil"></i> @L["Edit / reschedule"]</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-header"><h5><i class="bi bi-person"></i> @L["Patient"]</h5></div>
+            <div class="panel-body">
+                <div class="person mb-4">
+                    <span class="avatar avatar-lg blue">@UiHelpers.Initials(Model.Patient?.Name)</span>
+                    <div><div class="name fs-5">@Model.Patient?.Name</div><div class="sub" dir="ltr">@Model.Patient?.Email</div></div>
                 </div>
-                <div class="col-6 text-end">
-                    <span class="fs-5 badge @(Model.Status == "Pending" ? "bg-warning text-dark" :
-                                            Model.Status == "Confirmed" ? "bg-primary" :
-                                            Model.Status == "Completed" ? "bg-success" : "bg-danger")">
-                        @Model.Status
-                    </span>
+                <dl class="info-list">
+                    <div><dt><i class="bi bi-telephone"></i> @L["Phone"]</dt><dd dir="ltr">@Model.Patient?.Phone</dd></div>
+                    <div><dt><i class="bi bi-gender-ambiguous"></i> @L["Gender"]</dt><dd>@L[Model.Patient?.Gender ?? ""]</dd></div>
+                    @if (Model.Patient != null)
+                    {
+                        <div><dt><i class="bi bi-cake2"></i> @L["Age"]</dt><dd>@L["{0} years", UiHelpers.Age(Model.Patient.DateOfBirth)]</dd></div>
+                    }
+                </dl>
+                <div class="mt-4">
+                    <div class="form-label">@L["Medical history"]</div>
+                    <div class="note-box">@(string.IsNullOrWhiteSpace(Model.Patient?.MedicalHistoryNotes) ? L["No previous history recorded."].Value : Model.Patient!.MedicalHistoryNotes)</div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="card-body p-4 bg-light">
-            <div class="row">
-                <div class="col-md-6 mb-4">
-                    <div class="p-3 bg-white border rounded shadow-sm h-100">
-                        <h4 class="text-primary border-bottom pb-2"><i class="bi bi-person"></i> Patient Info</h4>
-                        <p class="mb-2"><strong>Name:</strong> @Model.Patient.Name</p>
-                        <p class="mb-2"><strong>Phone:</strong> @Model.Patient.Phone</p>
-                        <p class="mb-2"><strong>Gender:</strong> @Model.Patient.Gender</p>
-                        <p class="mb-0"><strong>Medical Notes:</strong> @(string.IsNullOrEmpty(Model.Patient.MedicalHistoryNotes) ? "No previous history recorded." : Model.Patient.MedicalHistoryNotes)</p>
-                    </div>
+    <div class="col-lg-6">
+        <div class="panel mb-4">
+            <div class="panel-header"><h5><i class="bi bi-heart-pulse"></i> @L["Assigned doctor"]</h5></div>
+            <div class="panel-body">
+                <div class="person mb-4">
+                    <span class="avatar avatar-lg">@UiHelpers.Initials(Model.Doctor?.Name)</span>
+                    <div><div class="name fs-5">@L["Dr."] @Model.Doctor?.Name</div><div class="sub">@Model.Doctor?.Specialization</div></div>
                 </div>
-
-                <div class="col-md-6 mb-4">
-                    <div class="p-3 bg-white border rounded shadow-sm h-100">
-                        <h4 class="text-primary border-bottom pb-2"><i class="bi bi-heart-pulse"></i> Assigned Doctor</h4>
-                        <p class="mb-2"><strong>Name:</strong> @Model.Doctor.Name</p>
-                        <p class="mb-2"><strong>Specialization:</strong> @Model.Doctor.Specialization</p>
-                        <p class="mb-2"><strong>Clinic Phone:</strong> @Model.Doctor.Phone</p>
-                        <p class="mb-0"><strong>Consultation Fee:</strong> @Model.Doctor.ConsultationFee.ToString("C")</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="p-3 bg-white border rounded shadow-sm mt-2">
-                <h4 class="text-primary border-bottom pb-2"><i class="bi bi-clock"></i> Schedule & Complaint</h4>
-                <div class="row">
-                    <div class="col-md-6 mb-2">
-                        <p><strong>Appointment Time:</strong> @Model.AppointmentDate.ToString("f")</p>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <p><strong>Logged into System:</strong> @Model.CreatedAt.ToString("g")</p>
-                    </div>
-                </div>
-                <div class="mt-2">
-                    <strong>Chief Complaint / Notes:</strong>
-                    <div class="p-3 bg-light border rounded mt-2 text-muted" style="min-height: 60px;">
-                        @(string.IsNullOrEmpty(Model.Notes) ? "No symptoms or specific notes were provided." : Model.Notes)
-                    </div>
-                </div>
+                <dl class="info-list">
+                    <div><dt><i class="bi bi-telephone"></i> @L["Clinic phone"]</dt><dd dir="ltr">@Model.Doctor?.Phone</dd></div>
+                    <div><dt><i class="bi bi-cash-coin"></i> @L["Consultation fee"]</dt><dd>@Model.Doctor?.ConsultationFee.ToString("C")</dd></div>
+                </dl>
             </div>
         </div>
 
-        <div class="card-footer p-3 bg-white border-top">
-            <div class="d-flex justify-content-between">
-                <a asp-action="Index" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to List
-                </a>
-                <div>
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
-                        <i class="bi bi-pencil-square"></i> Edit / Reschedule
-                    </a>
-                </div>
+        <div class="panel">
+            <div class="panel-header"><h5><i class="bi bi-chat-left-text"></i> @L["Complaint & notes"]</h5></div>
+            <div class="panel-body">
+                <div class="note-box mb-3">@(string.IsNullOrWhiteSpace(Model.Notes) ? L["No symptoms or notes were provided."].Value : Model.Notes)</div>
+                <div class="small text-muted"><i class="bi bi-clock-history"></i> @L["Booked on {0}", Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")]</div>
             </div>
         </div>
     </div>

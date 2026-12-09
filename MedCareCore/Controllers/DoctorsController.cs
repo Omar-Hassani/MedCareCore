@@ -1,4 +1,5 @@
-﻿using MedCareCore.IRepository;
+﻿using static MedCareCore.Localization.JsonStringLocalizer;
+using MedCareCore.IRepository;
 using MedCareCore.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +27,7 @@ namespace MedCareCore.Controllers
         // 2. شاشة إضافة طبيب جديد (Create - GET)
         public IActionResult Create()
         {
-            return View();
+            return View(new Doctor());
         }
 
         // 3. معالجة بيانات الإضافة (Create - POST)
@@ -38,6 +39,7 @@ namespace MedCareCore.Controllers
             {
                 _unitOfWork.Doctor.Add(obj);
                 _unitOfWork.Save(); // حفظ في قاعدة البيانات دفعة واحدة
+                TempData["success"] = string.Format(Translate("Dr. {0} was added successfully."), obj.Name);
                 return RedirectToAction(nameof(Index));
             }
             return View(obj);
@@ -70,6 +72,7 @@ namespace MedCareCore.Controllers
             {
                 _unitOfWork.Doctor.Update(obj);
                 _unitOfWork.Save();
+                TempData["success"] = string.Format(Translate("Dr. {0}'s profile was updated."), obj.Name);
                 return RedirectToAction(nameof(Index));
             }
             return View(obj);
@@ -107,6 +110,7 @@ namespace MedCareCore.Controllers
 
             _unitOfWork.Doctor.Remove(obj);
             _unitOfWork.Save();
+            TempData["success"] = string.Format(Translate("Dr. {0} was deleted."), obj.Name);
 
             return RedirectToAction(nameof(Index));
         }

@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+## MedCareCore: local secrets and uploaded patient files (never commit)
+## Copy MedCareCore/appsettings.example.json to appsettings.json and set your connection string.
+MedCareCore/appsettings.json
+MedCareCore/wwwroot/medicalFiles/*
+!MedCareCore/wwwroot/medicalFiles/.gitkeep

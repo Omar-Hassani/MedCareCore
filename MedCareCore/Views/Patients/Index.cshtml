@@ -1,57 +1,72 @@
 ﻿@model IEnumerable<MedCareCore.Models.Patient>
-
 @{
-    ViewData["Title"] = "Patients Registry";
+    ViewData["Title"] = L["Patients"].Value;
+    var list = Model.OrderByDescending(p => p.CreatedAt).ToList();
 }
 
-<div class="container p-3">
-    <div class="row pt-4">
-        <div class="col-6">
-            <h2 class="text-primary">Patients Registry</h2>
-        </div>
-        <div class="col-6 text-end">
-            <a asp-controller="Patients" asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> &nbsp; Register New Patient
-            </a>
-        </div>
+<div class="page-header">
+    <div>
+        <div class="eyebrow"><i class="bi bi-people"></i> @L["Registry"]</div>
+        <h1>@L["Patients"]</h1>
+        <p>@L["{0} registered patients", list.Count]</p>
     </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light"><i class="bi bi-calendar-plus"></i> @L["Book appointment"]</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus"></i> @L["Register patient"]</a>
+    </div>
+</div>
 
-    <br /><br />
-
-    <table class="table table-bordered table-striped" style="width:100%">
-        <thead>
-            <tr>
-                <th>Patient Name</th>
-                <th>Patient Email</th>
-                <th>Date of Birth</th>
-                <th>Gender</th>
-                <th>Phone</th>
-                <th>Registration Date</th>
-                <th>Actio tons</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var obj in Model)
-            {
-                <tr>
-                    <td>@obj.Name</td>
-                    <td>@obj.Email</td>
-                    <td>@obj.DateOfBirth.ToString("dd/MM/yyyy")</td>
-                    <td>@obj.Gender</td>
-                    <td>@obj.Phone</td>
-                    <td>@obj.CreatedAt.ToString("dd/MM/yyyy")</td>
-                    <td>
-                        <div class="w-100 btn-group" role="group">
-                            <a asp-controller="Patients" asp-action="Edit" asp-route-id="@obj.Id" class="btn btn-primary mx-1">
-                                <i class="bi bi-pencil-square"></i> Edit
-                            </a>
-                            <a asp-controller="Patients" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-1">
-                                <i class="bi bi-trash"></i> Delete
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="panel">
+    <div class="panel-header">
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" placeholder="@L["Search name, email, phone…"]" data-table-search="#patientsTable" />
+            </div>
+            <select class="form-select w-auto" data-table-filter="#patientsTable" aria-label="@L["Filter by gender"]">
+                <option value="">@L["All genders"]</option>
+                <option value="Male">@L["Male"]</option>
+                <option value="Female">@L["Female"]</option>
+            </select>
+        </div>
+        <span class="text-muted small"><span data-table-count="#patientsTable">@list.Count</span> @L["results"]</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern" id="patientsTable">
+            <thead>
+                <tr><th>@L["Patient"]</th><th>@L["Contact"]</th><th>@L["Age"]</th><th>@L["Gender"]</th><th>@L["Registered"]</th><th class="text-end">@L["Actions"]</th></tr>
+            </thead>
+            <tbody>
+                @if (!list.Any())
+                {
+                    <tr><td colspan="6"><div class="empty-state"><span class="icon"><i class="bi bi-people"></i></span><h6>@L["No patients yet"]</h6><p class="small">@L["Register your first patient to get started."]</p><a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-person-plus"></i> @L["Register patient"]</a></div></td></tr>
+                }
+                @foreach (var obj in list)
+                {
+                    <tr data-row data-status="@obj.Gender">
+                        <td>
+                            <div class="person">
+                                <span class="avatar @(obj.Gender == "Female" ? "violet" : "blue")">@UiHelpers.Initials(obj.Name)</span>
+                                <div><div class="name">@obj.Name</div><div class="sub">@L["File"] #@obj.Id.ToString("D4")</div></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small" dir="ltr"><i class="bi bi-envelope text-muted me-1"></i>@obj.Email</div>
+                            <div class="small mono" dir="ltr"><i class="bi bi-telephone text-muted me-1"></i>@obj.Phone</div>
+                        </td>
+                        <td><span class="fw-semibold">@UiHelpers.Age(obj.DateOfBirth)</span> <span class="text-muted small">@L["yrs"]</span><div class="sub small text-muted">@obj.DateOfBirth.ToString("dd MMM yyyy")</div></td>
+                        <td><span class="soft-badge"><i class="bi @(obj.Gender == "Female" ? "bi-gender-female" : "bi-gender-male")"></i> @L[obj.Gender ?? ""]</span></td>
+                        <td class="text-muted small">@obj.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@obj.Id" class="btn-icon" data-bs-toggle="tooltip" title="@L["Edit"]"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@obj.Id" class="btn-icon danger" data-bs-toggle="tooltip" title="@L["Delete"]"><i class="bi bi-trash3"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                <tr data-no-results class="d-none"><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-search"></i> @L["No patients match your search."]</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>

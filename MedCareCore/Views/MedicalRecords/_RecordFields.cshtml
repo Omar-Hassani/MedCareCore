@@ -1,0 +1,45 @@
+@model MedCareCore.Models.MedicalRecord
+@* الحقول المشتركة بين شاشتي إنشاء وتعديل السجل الطبي *@
+
+<h6 class="section-title"><i class="bi bi-activity"></i> @L["Examination"]</h6>
+<div class="mb-4">
+    <label asp-for="Diagnosis" class="form-label">@L["Diagnosis / clinical findings"] <span class="req">*</span></label>
+    <textarea asp-for="Diagnosis" class="form-control" rows="4" placeholder="@L["Symptoms, clinical signs and physical findings…"]" dir="auto"></textarea>
+    <span asp-validation-for="Diagnosis" class="text-danger"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Prescription" class="form-label d-flex justify-content-between">
+        <span>@L["Prescription (medications & dosages)"] <span class="req">*</span></span>
+        <span class="text-primary fw-bold fst-italic" style="font-family:Georgia,serif;font-size:1.1rem">℞</span>
+    </label>
+    <textarea asp-for="Prescription" class="form-control rx-box" rows="5" placeholder="@L["1. Drug name – dosage – frequency – duration"]" dir="auto"></textarea>
+    <span asp-validation-for="Prescription" class="text-danger"></span>
+</div>
+
+<h6 class="section-title"><i class="bi bi-paperclip"></i> @L["Attachments & follow-up"]</h6>
+<div class="row g-3">
+    <div class="col-md-7">
+        <label class="form-label">@L["Lab results / X-ray"] <span class="text-muted fw-normal">@L["(optional)"]</span></label>
+        <div class="file-drop">
+            <input type="file" name="uploadedFile" accept=".pdf,.jpg,.jpeg,.png" />
+            <div class="icon"><i class="bi bi-cloud-arrow-up"></i></div>
+            <div class="title">@L["Click or drag a file here"]</div>
+            <div class="form-text m-0">PDF, JPG, PNG</div>
+            <div class="file-name"></div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.AttachmentFilePath))
+        {
+            <div class="small mt-2 text-success"><i class="bi bi-check-circle"></i> @L["A file is already attached. Uploading a new one will replace it."]
+                <a asp-action="DownloadAttachment" asp-route-id="@Model.Id" target="_blank">@L["View current file"]</a></div>
+        }
+    </div>
+    <div class="col-md-5">
+        <label asp-for="FollowUpNotes" class="form-label">@L["Follow-up"] <span class="text-muted fw-normal">@L["(optional)"]</span></label>
+        <div class="input-icon textarea">
+            <i class="bi bi-arrow-repeat"></i>
+            <textarea asp-for="FollowUpNotes" class="form-control" rows="4" placeholder="@L["e.g. Re-check after 10 days"]" dir="auto"></textarea>
+        </div>
+        <span asp-validation-for="FollowUpNotes" class="text-danger"></span>
+    </div>
+</div>

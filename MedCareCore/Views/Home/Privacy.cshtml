@@ -1,6 +1,34 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = L["Privacy Policy"].Value;
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="page-header">
+    <div>
+        <div class="eyebrow"><i class="bi bi-shield-check"></i> @L["Legal"]</div>
+        <h1>@L["Privacy Policy"]</h1>
+        <p>@L["How MedCare handles patient and staff information."]</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-body">
+                <h6 class="section-title">@L["Data we store"]</h6>
+                <p class="text-muted">@L["Patient demographics, contact details, appointment history, diagnoses, prescriptions and uploaded lab or imaging files, plus staff account details needed to sign in."]</p>
+                <h6 class="section-title mt-4">@L["How it is used"]</h6>
+                <p class="text-muted">@L["Information is used only to deliver care, schedule visits and notify patients about their consultations. It is never sold or shared with third parties."]</p>
+                <h6 class="section-title mt-4">@L["Access control"]</h6>
+                <p class="text-muted mb-0">@L["Access is role-based: receptionists manage patients and appointments, doctors manage medical records, and administrators manage the whole system."]</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-body d-flex gap-3">
+                <span class="icon-tile"><i class="bi bi-envelope"></i></span>
+                <div><h6 class="mb-1">@L["Questions?"]</h6><p class="text-muted small mb-0">@L["Contact us at"] <span dir="ltr">support@medcare.com</span></p></div>
+            </div>
+        </div>
+    </div>
+</div>

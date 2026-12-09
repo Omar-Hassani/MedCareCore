@@ -20,6 +20,13 @@ namespace MedCareCore.Controllers
 
         public IActionResult Index()
         {
+            // الزوار غير المسجلين يرون صفحة تعريفية بدلاً من بيانات العيادة
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return View("Landing");
+            }
+
+            ViewBag.TotalRecords = _unitOfWork.MedicalRecord.GetAll().Count();
             // 1. حساب العدادات الذكية الحالية (Cards) كما هي
             ViewBag.TotalPatients = _unitOfWork.Patient.GetAll().Count();
             ViewBag.TotalDoctors = _unitOfWork.Doctor.GetAll().Count();
@@ -48,6 +55,13 @@ namespace MedCareCore.Controllers
                                          .OrderByDescending(n => n.CreatedAt)
                                          .Take(5)
                                          .ToList();
+
+            // المواعيد القادمة (بعد اليوم) لعرضها في لوحة التحكم
+            ViewBag.UpcomingAppointments = allAppointments
+                .Where(u => u.AppointmentDate.Date > today && u.Status != "Cancelled")
+                .OrderBy(u => u.AppointmentDate)
+                .Take(5)
+                .ToList();
 
             return View(todayAppointmentsList);
         }

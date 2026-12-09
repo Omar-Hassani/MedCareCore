@@ -1,0 +1,15 @@
+@using System.Globalization
+@{
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var target = isArabic ? AppCultures.English : AppCultures.Arabic;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var extraClass = ViewData["LangSwitchClass"] as string ?? "";
+}
+<form asp-controller="Language" asp-action="Set" method="post" class="m-0 d-inline-block">
+    <input type="hidden" name="culture" value="@target" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit" class="lang-switch @extraClass" title="@(isArabic ? "Switch to English" : "التبديل إلى العربية")" lang="@(isArabic ? "en" : "ar")">
+        <i class="bi bi-translate"></i>
+        <span>@(isArabic ? "English" : "العربية")</span>
+    </button>
+</form>

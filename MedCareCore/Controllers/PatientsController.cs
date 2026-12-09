@@ -1,4 +1,5 @@
-﻿using MedCareCore.IRepository;
+﻿using static MedCareCore.Localization.JsonStringLocalizer;
+using MedCareCore.IRepository;
 using MedCareCore.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +26,7 @@ namespace MedCareCore.Controllers
         // 2. شاشة إضافة مريض (GET)
         public IActionResult Create()
         {
-            return View();
+            return View(new Patient());
         }
 
         // 3. معالجة إضافة مريض (POST)
@@ -33,10 +34,12 @@ namespace MedCareCore.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Patient obj)
         {
+            ValidateDateOfBirth(obj);
             if (ModelState.IsValid)
             {
                 _unitOfWork.Patient.Add(obj);
                 _unitOfWork.Save();
+                TempData["success"] = string.Format(Translate("Patient {0} was registered successfully."), obj.Name);
                 return RedirectToAction(nameof(Index));
             }
             return View(obj);
@@ -58,10 +61,12 @@ namespace MedCareCore.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(Patient obj)
         {
+            ValidateDateOfBirth(obj);
             if (ModelState.IsValid)
             {
                 _unitOfWork.Patient.Update(obj);
                 _unitOfWork.Save();
+                TempData["success"] = string.Format(Translate("{0}'s file was updated."), obj.Name);
                 return RedirectToAction(nameof(Index));
             }
             return View(obj);
@@ -78,6 +83,23 @@ namespace MedCareCore.Controllers
             return View(patientFromDb);
         }
 
+        // التحقق من تاريخ الميلاد: الحقل من نوع DateTime فإذا تُرك فارغاً يصبح 0001-01-01 دون أي خطأ
+
+        private void ValidateDateOfBirth(Patient obj)
+
+        {
+
+            if (obj.DateOfBirth == default)
+
+                ModelState.AddModelError(nameof(obj.DateOfBirth), string.Format(Translate("The {0} field is required."), Translate("Date of Birth")));
+
+            else if (obj.DateOfBirth.Date > DateTime.Today)
+
+                ModelState.AddModelError(nameof(obj.DateOfBirth), Translate("Date of birth can't be in the future."));
+
+        }
+
+
         // 7. تنفيذ الحذف الفعلي (POST)
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
@@ -88,6 +110,7 @@ namespace MedCareCore.Controllers
 
             _unitOfWork.Patient.Remove(obj);
             _unitOfWork.Save();
+            TempData["success"] = string.Format(Translate("Patient {0} was deleted."), obj.Name);
             return RedirectToAction(nameof(Index));
         }
     }

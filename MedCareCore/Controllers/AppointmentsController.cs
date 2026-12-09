@@ -1,4 +1,5 @@
-﻿using MedCareCore.IRepository;
+﻿using static MedCareCore.Localization.JsonStringLocalizer;
+using MedCareCore.IRepository;
 using MedCareCore.Models;
 using MedCareCore.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -61,13 +62,14 @@ namespace MedCareCore.Controllers
 
             if (isBusy != null)
             {
-                ModelState.AddModelError("Appointment.AppointmentDate", "This doctor already has an appointment at this time.");
+                ModelState.AddModelError("Appointment.AppointmentDate", Translate("This doctor already has an appointment at this time."));
             }
 
             if (ModelState.IsValid)
             {
                 _unitOfWork.Appointment.Add(obj.Appointment);
                 _unitOfWork.Save();
+                TempData["success"] = Translate("Appointment booked successfully.");
                 return RedirectToAction(nameof(Index));
             }
 
@@ -130,13 +132,14 @@ namespace MedCareCore.Controllers
 
             if (isBusy != null)
             {
-                ModelState.AddModelError("Appointment.AppointmentDate", "This doctor already has another appointment at this time.");
+                ModelState.AddModelError("Appointment.AppointmentDate", Translate("This doctor already has another appointment at this time."));
             }
 
             if (ModelState.IsValid)
             {
                 _unitOfWork.Appointment.Update(obj.Appointment);
                 _unitOfWork.Save();
+                TempData["success"] = Translate("Appointment updated successfully.");
                 return RedirectToAction(nameof(Index));
             }
 
@@ -178,6 +181,7 @@ namespace MedCareCore.Controllers
 
             _unitOfWork.Appointment.Remove(obj);
             _unitOfWork.Save();
+            TempData["success"] = Translate("Appointment deleted.");
             return RedirectToAction(nameof(Index));
         }
 

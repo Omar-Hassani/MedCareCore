@@ -40,7 +40,6 @@ namespace MedCareCore.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Notes")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -106,7 +105,6 @@ namespace MedCareCore.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("AttachmentFilePath")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -117,7 +115,6 @@ namespace MedCareCore.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FollowUpNotes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Prescription")
@@ -171,7 +168,6 @@ namespace MedCareCore.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -191,7 +187,6 @@ namespace MedCareCore.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("MedicalHistoryNotes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")

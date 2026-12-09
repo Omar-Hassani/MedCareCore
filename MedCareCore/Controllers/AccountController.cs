@@ -1,4 +1,6 @@
-﻿using MedCareCore.Models.ViewModels;
+﻿using static MedCareCore.Localization.JsonStringLocalizer;
+using MedCareCore.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -22,80 +24,95 @@ namespace MedCareCore.Controllers
         }
 
         // --- 🔑 شاشة تسجيل الدخول ---
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
+            if (_signInManager.IsSignedIn(User))
+                return RedirectToAction("Index", "Home");
+
+            ViewData["ReturnUrl"] = returnUrl;
             return View(new LoginVM());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Login(LoginVM model)
+        public async Task<IActionResult> Login(LoginVM model, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
+
             if (ModelState.IsValid)
             {
-                var result = _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false).GetAwaiter().GetResult();
+                var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
 
                 if (result.Succeeded)
                 {
+                    TempData["success"] = Translate("Welcome back! You have signed in successfully.");
+                    // العودة للصفحة التي كان المستخدم يحاول فتحها (مع حماية من التحويل لمواقع خارجية)
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                        return LocalRedirect(returnUrl);
+
                     return RedirectToAction("Index", "Home");
                 }
 
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                ModelState.AddModelError(string.Empty, Translate("Invalid email or password. Please try again."));
             }
             return View(model);
         }
 
-        // --- 📝 شاشة تسجيل مستخدم جديد ---
+        // --- 📝 شاشة تسجيل مستخدم جديد (للمدير فقط) ---
+        [Authorize(Roles = "Admin")]
         public IActionResult Register()
         {
-            // جلب الأدوار لإظهارها في القائمة المنسدلة للـ Admin
-            var model = new RegisterVM
-            {
-                RoleList = _roleManager.Roles.Select(x => x.Name).Select(i => new SelectListItem
-                {
-                    Text = i,
-                    Value = i
-                })
-            };
+            var model = new RegisterVM { RoleList = GetRoleList() };
             return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(RegisterVM model)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Register(RegisterVM model)
         {
             if (ModelState.IsValid)
             {
-                var user = new IdentityUser { UserName = model.Email, Email = model.Email };
-                var result = _userManager.CreateAsync(user, model.Password).GetAwaiter().GetResult();
-
-                if (result.Succeeded)
+                if (!await _roleManager.RoleExistsAsync(model.SelectedRole))
                 {
-                    // ربط المستخدم بالدور الذي تم اختياره (Admin, Doctor, Receptionist)
-                    _userManager.AddToRoleAsync(user, model.SelectedRole).GetAwaiter().GetResult();
-
-                    // إعادة التوجيه لصفحة التحكم الرئيسية
-                    return RedirectToAction("Index", "Home");
+                    ModelState.AddModelError(nameof(model.SelectedRole), Translate("Selected role does not exist."));
                 }
-
-                foreach (var error in result.Errors)
+                else
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    var user = new IdentityUser { UserName = model.Email, Email = model.Email };
+                    var result = await _userManager.CreateAsync(user, model.Password);
+
+                    if (result.Succeeded)
+                    {
+                        await _userManager.AddToRoleAsync(user, model.SelectedRole);
+                        TempData["success"] = string.Format(Translate("Account {0} was created as {1}."), model.Email, Translate(model.SelectedRole));
+                        return RedirectToAction("Index", "Home");
+                    }
+
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
                 }
             }
 
-            // إعادة ملء القائمة في حال الفشل
-            model.RoleList = _roleManager.Roles.Select(x => x.Name).Select(i => new SelectListItem { Text = i, Value = i });
+            model.RoleList = GetRoleList();
             return View(model);
         }
 
         // --- 🚪 تسجيل الخروج ---
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            _signInManager.SignOutAsync().GetAwaiter().GetResult();
-            return RedirectToAction("Index", "Home");
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Login");
         }
+
+        public IActionResult AccessDenied() => View();
+
+        private List<SelectListItem> GetRoleList() =>
+            _roleManager.Roles.Select(x => x.Name!).ToList()
+                .Select(i => new SelectListItem { Text = i, Value = i }).ToList();
     }
 }

@@ -30,7 +30,12 @@ namespace MedCareCore.DbInitializer
                     _db.Database.Migrate();
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex)
+            {
+                // لا نخفي الخطأ بصمت: نطبعه في الـ Console حتى يسهل اكتشاف مشاكل قاعدة البيانات
+                Console.Error.WriteLine($"[DbInitializer] Migration failed: {ex.Message}");
+                throw;
+            }
 
             // 2. إنشاء الأدوار (Roles) في قاعدة البيانات إذا لم تكن موجودة
             if (!_roleManager.RoleExistsAsync("Admin").GetAwaiter().GetResult())

@@ -1,49 +1,34 @@
 ﻿@model MedCareCore.Models.Patient
-
 @{
-    ViewData["Title"] = "Delete Patient Record";
+    ViewData["Title"] = L["Delete patient"].Value;
 }
 
-<form method="post" asp-action="Delete">
-    <input asp-for="Id" hidden />
-
-    <div class="border p-4 mt-4 card shadow-sm border-danger">
-        <div class="row pb-2">
-            <h2 class="text-danger">Are you sure you want to delete this patient's record?</h2>
-            <p class="text-muted">Deleting this file will permanently remove all registration info.</p>
-            <hr />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label font-weight-bold"></label>
-            <input asp-for="Name" class="form-control" disabled />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label font-weight-bold"></label>
-            <input asp-for="Email" class="form-control" disabled />
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label asp-for="DateOfBirth" class="form-label font-weight-bold"></label>
-                <input asp-for="DateOfBirth" class="form-control" type="date" disabled />
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <form method="post" asp-action="Delete" class="panel">
+            <input asp-for="Id" type="hidden" />
+            <div class="danger-hero">
+                <span class="icon"><i class="bi bi-person-x"></i></span>
+                <h2>@L["Delete this patient file?"]</h2>
+                <p>@L["This permanently removes the patient along with their appointments and medical records. This can't be undone."]</p>
             </div>
-            <div class="col-md-6 mb-3">
-                <label asp-for="Phone" class="form-label font-weight-bold"></label>
-                <input asp-for="Phone" class="form-control" disabled />
+            <div class="panel-body pt-2">
+                <div class="p-3 rounded-3 border" style="background:#f8fafc">
+                    <div class="person mb-3">
+                        <span class="avatar avatar-lg @(Model.Gender == "Female" ? "violet" : "blue")">@UiHelpers.Initials(Model.Name)</span>
+                        <div><div class="name fs-6">@Model.Name</div><div class="sub">@L["File"] #@Model.Id.ToString("D4")</div></div>
+                    </div>
+                    <dl class="info-list">
+                        <div><dt><i class="bi bi-envelope"></i> @L["Email"]</dt><dd dir="ltr">@Model.Email</dd></div>
+                        <div><dt><i class="bi bi-telephone"></i> @L["Phone"]</dt><dd dir="ltr">@Model.Phone</dd></div>
+                        <div><dt><i class="bi bi-cake2"></i> @L["Date of birth"]</dt><dd>@Model.DateOfBirth.ToString("dd MMM yyyy") (@UiHelpers.Age(Model.DateOfBirth) @L["yrs"])</dd></div>
+                    </dl>
+                </div>
             </div>
-        </div>
-
-        <div class="row pt-2">
-            <div class="col-6 col-md-3">
-                <button type="submit" class="btn btn-danger form-control">Confirm Delete</button>
+            <div class="panel-footer">
+                <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left"></i> @L["Keep patient"]</a>
+                <button type="submit" class="btn btn-danger" data-loading="@L["Deleting…"]"><i class="bi bi-trash3"></i> @L["Yes, delete"]</button>
             </div>
-            <div class="col-6 col-md-3">
-                <a asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary form-control">
-                    Back to List
-                </a>
-            </div>
-        </div>
+        </form>
     </div>
-</form>
+</div>

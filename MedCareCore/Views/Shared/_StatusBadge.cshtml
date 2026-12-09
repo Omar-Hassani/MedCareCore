@@ -1,0 +1,4 @@
+@model string
+<span class="status-badge @UiHelpers.StatusClass(Model)">
+    <i class="bi @UiHelpers.StatusIcon(Model)"></i> @L[Model ?? ""]
+</span>

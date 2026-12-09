@@ -1,64 +1,68 @@
 ﻿@model IEnumerable<MedCareCore.Models.Doctor>
-
 @{
-    ViewData["Title"] = "Doctors List";
+    ViewData["Title"] = L["Doctors"].Value;
+    var list = Model.OrderBy(d => d.Name).ToList();
 }
 
-<div class="container p-3">
-    <div class="row pt-4">
-        <div class="col-6">
-            <h2 class="text-primary">Doctors Directory</h2>
-        </div>
-        <div class="col-6 text-end">
-            <a asp-controller="Doctors" asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> &nbsp; Add New Doctor
-            </a>
-        </div>
+<div class="page-header">
+    <div>
+        <div class="eyebrow"><i class="bi bi-person-badge"></i> @L["Medical staff"]</div>
+        <h1>@L["Doctors directory"]</h1>
+        <p>@L["{0} doctors · {1} available now", list.Count, list.Count(d => d.IsAvailable)]</p>
     </div>
-    
-    <br /><br />
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L["Add doctor"]</a>
+</div>
 
-    <table class="table table-bordered table-striped" style="width:100%">
-        <thead>
-            <tr>
-                <th>Doctor Name</th>
-                <th>Specialization</th>
-                <th>Consultation Fee</th>
-                <th>Phone</th>
-                <th>Availability</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach(var obj in Model)
-            {
-                <tr>
-                    <td>@obj.Name</td>
-                    <td>@obj.Specialization</td>
-                    <td>@obj.ConsultationFee.ToString("C")</td>
-                    <td>@obj.Phone</td>
-                    <td>
-                        @if(obj.IsAvailable)
-                        {
-                            <span class="badge bg-success">Available</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-danger">On Leave</span>
-                        }
-                    </td>
-                    <td>
-                        <div class="w-75 btn-group" role="group">
-                            <a asp-controller="Doctors" asp-action="Edit" asp-route-id="@obj.Id" class="btn btn-primary mx-2">
-                                <i class="bi bi-pencil-square"></i> Edit
-                            </a>
-                            <a asp-controller="Doctors" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-2">
-                                <i class="bi bi-trash"></i> Delete
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="panel">
+    <div class="panel-header">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="search" class="form-control" placeholder="@L["Search by name, specialization, phone…"]" data-table-search="#doctorsTable" />
+        </div>
+        <span class="text-muted small"><span data-table-count="#doctorsTable">@list.Count</span> @L["results"]</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern" id="doctorsTable">
+            <thead>
+                <tr><th>@L["Doctor"]</th><th>@L["Specialization"]</th><th>@L["Consultation fee"]</th><th>@L["Phone"]</th><th>@L["Availability"]</th><th class="text-end">@L["Actions"]</th></tr>
+            </thead>
+            <tbody>
+                @if (!list.Any())
+                {
+                    <tr><td colspan="6"><div class="empty-state"><span class="icon"><i class="bi bi-person-badge"></i></span><h6>@L["No doctors yet"]</h6><p class="small">@L["Add your first doctor to start booking appointments."]</p><a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @L["Add doctor"]</a></div></td></tr>
+                }
+                @foreach (var obj in list)
+                {
+                    <tr data-row>
+                        <td>
+                            <div class="person">
+                                <span class="avatar">@UiHelpers.Initials(obj.Name)</span>
+                                <div><div class="name">@L["Dr."] @obj.Name</div><div class="sub">@L["ID"] #@obj.Id</div></div>
+                            </div>
+                        </td>
+                        <td><span class="soft-badge primary"><i class="bi bi-heart-pulse"></i> @obj.Specialization</span></td>
+                        <td class="mono fw-semibold">@obj.ConsultationFee.ToString("C")</td>
+                        <td class="mono" dir="ltr">@obj.Phone</td>
+                        <td>
+                            @if (obj.IsAvailable)
+                            {
+                                <span class="status-badge status-completed"><span class="dot"></span> @L["Available"]</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-cancelled"><span class="dot"></span> @L["On leave"]</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@obj.Id" class="btn-icon" data-bs-toggle="tooltip" title="@L["Edit"]"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@obj.Id" class="btn-icon danger" data-bs-toggle="tooltip" title="@L["Delete"]"><i class="bi bi-trash3"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                <tr data-no-results class="d-none"><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-search"></i> @L["No doctors match your search."]</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>

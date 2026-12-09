@@ -1,0 +1,115 @@
+@model MedCareCore.ViewModels.AppointmentVM
+@{
+    bool isEdit = Model.Appointment != null && Model.Appointment.Id != 0;
+    var dateValue = Model.Appointment == null || Model.Appointment.AppointmentDate == default
+        ? "" : Model.Appointment.AppointmentDate.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">@L["Appointments"]</a></li>
+                <li class="breadcrumb-item active">@(isEdit ? L["Edit"] : L["Book"])</li>
+            </ol>
+        </nav>
+        <h1>@(isEdit ? L["Edit / reschedule appointment"] : L["Book an appointment"])</h1>
+        <p>@(isEdit ? L["Change the time, doctor or status of this booking."] : L["Choose a patient, a doctor and a time slot. Conflicts are checked automatically."])</p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+    @if (isEdit)
+    {
+        <input asp-for="Appointment.Id" type="hidden" />
+        <input type="hidden" name="Appointment.CreatedAt" value="@Model.Appointment!.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")" />
+    }
+    else
+    {
+        <input asp-for="Appointment.Status" type="hidden" value="Pending" />
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-body">
+                    <div asp-validation-summary="All" class="mb-3"></div>
+
+                    <h6 class="section-title"><i class="bi bi-people"></i> @L["Who"]</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Appointment.PatientId" class="form-label">@L["Patient"] <span class="req">*</span></label>
+                            <div class="input-icon">
+                                <i class="bi bi-person"></i>
+                                <select asp-for="Appointment.PatientId" asp-items="@Model.PatientList" class="form-select">
+                                    <option value="">@L["Select a patient"]</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Appointment.PatientId" class="text-danger"></span>
+                            <div class="form-text">@L["Not registered?"] <a asp-controller="Patients" asp-action="Create">@L["Register a new patient"]</a></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Appointment.DoctorId" class="form-label">@L["Doctor"] <span class="req">*</span></label>
+                            <div class="input-icon">
+                                <i class="bi bi-person-badge"></i>
+                                <select asp-for="Appointment.DoctorId" asp-items="@Model.DoctorList" class="form-select">
+                                    <option value="">@L["Select a doctor"]</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Appointment.DoctorId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <h6 class="section-title"><i class="bi bi-clock"></i> @L["When"]</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Appointment.AppointmentDate" class="form-label">@L["Date & time"] <span class="req">*</span></label>
+                            <input asp-for="Appointment.AppointmentDate" class="form-control" type="datetime-local" value="@dateValue" />
+                            <span asp-validation-for="Appointment.AppointmentDate" class="text-danger"></span>
+                        </div>
+                        @if (isEdit)
+                        {
+                            <div class="col-md-6">
+                                <label asp-for="Appointment.Status" class="form-label">@L["Status"]</label>
+                                <div class="input-icon">
+                                    <i class="bi bi-flag"></i>
+                                    <select asp-for="Appointment.Status" class="form-select">
+                                        @foreach (var s in new[] { "Pending", "Confirmed", "Completed", "Cancelled" })
+                                        {
+                                            <option value="@s">@L[s]</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <h6 class="section-title"><i class="bi bi-chat-left-text"></i> @L["Notes"]</h6>
+                    <label asp-for="Appointment.Notes" class="form-label">@L["Chief complaint / notes"] <span class="text-muted fw-normal">@L["(optional)"]</span></label>
+                    <textarea asp-for="Appointment.Notes" class="form-control" rows="3" maxlength="500" placeholder="@L["Symptoms, reason for visit or receptionist notes…"]" dir="auto"></textarea>
+                    <span asp-validation-for="Appointment.Notes" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel mb-4">
+                <div class="panel-body">
+                    <div class="d-flex gap-3 align-items-start">
+                        <span class="icon-tile violet"><i class="bi bi-shield-check"></i></span>
+                        <div>
+                            <h6 class="mb-1">@L["Conflict protection"]</h6>
+                            <p class="text-muted small mb-0">@L["A doctor can't be booked twice for the exact same time. You'll see a message if the slot is taken."]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-body d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" data-loading="@L["Saving…"]"><i class="bi bi-check2"></i> @(isEdit ? L["Save changes"] : L["Confirm booking"])</button>
+                    <a asp-action="Index" class="btn btn-light">@L["Cancel"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

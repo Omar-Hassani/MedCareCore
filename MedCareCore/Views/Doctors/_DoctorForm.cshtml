@@ -1,0 +1,78 @@
+@model MedCareCore.Models.Doctor
+@{
+    bool isEdit = Model != null && Model.Id != 0;
+}
+
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">@L["Doctors"]</a></li>
+                <li class="breadcrumb-item active">@(isEdit ? L["Edit"] : L["New"])</li>
+            </ol>
+        </nav>
+        <h1>@(isEdit ? L["Edit doctor"] : L["Add a new doctor"])</h1>
+        <p>@(isEdit ? L["Update the doctor's profile and availability."] : L["Create a profile so patients can be booked with this doctor."])</p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+    @if (isEdit) { <input asp-for="Id" type="hidden" /> }
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header"><h5><i class="bi bi-person-vcard"></i> @L["Doctor information"]</h5></div>
+                <div class="panel-body">
+                    <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label">@L["Full name"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-person"></i><input asp-for="Name" class="form-control" placeholder="@L["e.g. Ahmad Hassan"]" /></div>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Specialization" class="form-label">@L["Specialization"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-heart-pulse"></i><input asp-for="Specialization" class="form-control" placeholder="@L["e.g. Cardiology"]" list="specList" /></div>
+                            <datalist id="specList">
+                                @foreach (var s in new[] { "General Practice", "Cardiology", "Pediatrics", "Dermatology", "Orthopedics", "Neurology", "Gynecology", "Ophthalmology", "ENT", "Dentistry" })
+                                {
+                                    <option value="@L[s]" />
+                                }
+                            </datalist>
+                            <span asp-validation-for="Specialization" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConsultationFee" class="form-label">@L["Consultation fee"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-cash-coin"></i><input asp-for="ConsultationFee" class="form-control" type="number" step="0.01" min="0" /></div>
+                            <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label">@L["Phone"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-telephone"></i><input asp-for="Phone" class="form-control" placeholder="09xxxxxxxx" dir="ltr" /></div>
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel mb-4">
+                <div class="panel-header"><h5><i class="bi bi-toggle-on"></i> @L["Availability"]</h5></div>
+                <div class="panel-body">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsAvailable" class="form-check-input" type="checkbox" role="switch" />
+                        <label asp-for="IsAvailable" class="form-check-label fw-semibold">@L["Accepting appointments"]</label>
+                    </div>
+                    <p class="form-text mt-2 mb-0">@L["Turn off when the doctor is on leave."]</p>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-body d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" data-loading="@L["Saving…"]"><i class="bi bi-check2"></i> @(isEdit ? L["Save changes"] : L["Create doctor"])</button>
+                    <a asp-action="Index" class="btn btn-light">@L["Cancel"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

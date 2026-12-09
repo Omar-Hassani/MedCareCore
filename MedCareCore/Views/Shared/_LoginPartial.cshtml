@@ -1,39 +1,47 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav px-2">
-    @if (SignInManager.IsSignedIn(User))
-    {
-        <li class="nav-item d-flex align-items-center me-3">
-            <span class="nav-link text-dark fw-semibold">
-                <i class="bi bi-person-circle text-primary"></i> Hello, @User.Identity?.Name
+@if (SignInManager.IsSignedIn(User))
+{
+    var email = User.Identity?.Name ?? "";
+    var role = User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Receptionist") ? "Receptionist" : "Staff";
+
+    <div class="dropdown mt-2 mt-lg-0">
+        <a href="#" class="user-chip" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="avatar avatar-sm solid">@UiHelpers.Initials(email)</span>
+            <span class="meta d-block d-lg-none d-xl-block flex-grow-1">
+                <strong>@email</strong>
+                <span>@L[role]</span>
             </span>
-        </li>
-
-        @if (User.IsInRole("Admin"))
-        {
-            <li class="nav-item">
-                <a class="nav-link text-success fw-bold" asp-controller="Account" asp-action="Register">
-                    <i class="bi bi-person-plus-fill"></i> Register Staff
-                </a>
+            <i class="bi bi-chevron-down small text-muted pe-1"></i>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li class="dropdown-header-user">
+                <div class="person">
+                    <span class="avatar solid">@UiHelpers.Initials(email)</span>
+                    <div class="text-truncate">
+                        <div class="name text-truncate">@email</div>
+                        <span class="soft-badge primary mt-1"><i class="bi bi-shield-check"></i> @L[role]</span>
+                    </div>
+                </div>
             </li>
-        }
-
-        <li class="nav-item">
-            <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="nav-link btn btn-link text-danger fw-semibold border-0 py-2">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </button>
-            </form>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link text-primary fw-bold fs-6 px-3 border border-primary rounded-pill bg-light" asp-controller="Account" asp-action="Login">
-                <i class="bi bi-shield-lock-fill"></i> Portal Login
-            </a>
-        </li>
-    }
-</ul>
+            <li><a class="dropdown-item" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i> @L["Dashboard"]</a></li>
+            @if (User.IsInRole("Admin"))
+            {
+                <li><a class="dropdown-item" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> @L["Register staff"]</a></li>
+            }
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> @L["Sign out"]</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <a class="btn btn-primary mt-2 mt-lg-0" asp-controller="Account" asp-action="Login">
+        <i class="bi bi-box-arrow-in-right"></i> @L["Staff Login"]
+    </a>
+}

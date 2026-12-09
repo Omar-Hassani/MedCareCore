@@ -1,0 +1,104 @@
+@model MedCareCore.Models.Patient
+@{
+    bool isEdit = Model != null && Model.Id != 0;
+}
+
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">@L["Patients"]</a></li>
+                <li class="breadcrumb-item active">@(isEdit ? L["Edit"] : L["New"])</li>
+            </ol>
+        </nav>
+        <h1>@(isEdit ? L["Edit patient file"] : L["Register a new patient"])</h1>
+        <p>@(isEdit ? L["Update personal, contact and medical information."] : L["Fill in the patient's details to open a new file."])</p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+    @if (isEdit)
+    {
+        <input asp-for="Id" type="hidden" />
+        <input type="hidden" name="CreatedAt" value="@Model!.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")" />
+    }
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-body">
+                    <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+                    <h6 class="section-title"><i class="bi bi-person"></i> @L["Personal information"]</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label asp-for="Name" class="form-label">@L["Full name"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-person"></i><input asp-for="Name" class="form-control" placeholder="@L["Patient's full name"]" /></div>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DateOfBirth" class="form-label">@L["Date of birth"] <span class="req">*</span></label>
+                            <input asp-for="DateOfBirth" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model?.DateOfBirth == default ? "" : Model!.DateOfBirth.ToString("yyyy-MM-dd"))" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Gender" class="form-label">@L["Gender"] <span class="req">*</span></label>
+                            <div class="input-icon">
+                                <i class="bi bi-gender-ambiguous"></i>
+                                <select asp-for="Gender" class="form-select">
+                                    <option value="">@L["Select gender"]</option>
+                                    <option value="Male">@L["Male"]</option>
+                                    <option value="Female">@L["Female"]</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <h6 class="section-title"><i class="bi bi-telephone"></i> @L["Contact details"]</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">@L["Email address"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-envelope"></i><input asp-for="Email" class="form-control" placeholder="patient@example.com" dir="ltr" /></div>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label">@L["Phone"] <span class="req">*</span></label>
+                            <div class="input-icon"><i class="bi bi-phone"></i><input asp-for="Phone" class="form-control" placeholder="09xxxxxxxx" dir="ltr" /></div>
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label">@L["Address"] <span class="text-muted fw-normal">@L["(optional)"]</span></label>
+                            <div class="input-icon"><i class="bi bi-geo-alt"></i><input asp-for="Address" class="form-control" placeholder="@L["City, street…"]" /></div>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <h6 class="section-title"><i class="bi bi-clipboard2-heart"></i> @L["Medical background"]</h6>
+                    <label asp-for="MedicalHistoryNotes" class="form-label">@L["Medical history notes"] <span class="text-muted fw-normal">@L["(optional)"]</span></label>
+                    <textarea asp-for="MedicalHistoryNotes" class="form-control" rows="4" placeholder="@L["Allergies, chronic conditions, blood type, current medications…"]"></textarea>
+                    <span asp-validation-for="MedicalHistoryNotes" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel mb-4">
+                <div class="panel-body">
+                    <div class="d-flex gap-3 align-items-start">
+                        <span class="icon-tile blue"><i class="bi bi-info-circle"></i></span>
+                        <div>
+                            <h6 class="mb-1">@L["Good to know"]</h6>
+                            <p class="text-muted small mb-0">@L["The patient's email is used to send consultation notifications automatically once a medical record is created."]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel" style="position:sticky; top:90px">
+                <div class="panel-body d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" data-loading="@L["Saving…"]"><i class="bi bi-check2"></i> @(isEdit ? L["Save changes"] : L["Register patient"])</button>
+                    <a asp-action="Index" class="btn btn-light">@L["Cancel"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

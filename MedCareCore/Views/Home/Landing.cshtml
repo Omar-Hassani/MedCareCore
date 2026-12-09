@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = L["Clinic Management Platform"].Value;
+}
+
+<section class="hero mb-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+            <span class="pill mb-4"><i class="bi bi-stars"></i> @L["Modern clinic management"]</span>
+            <h1>@L["Smarter care,"]<br /><span>@L["seamless clinic operations."]</span></h1>
+            <p class="lead mt-3 mb-4">@L["MedCare brings your patients, doctors, appointments and medical records together in one secure, easy-to-use workspace."]</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg"><i class="bi bi-box-arrow-in-right"></i> @L["Staff login"]</a>
+                <a href="#features" class="btn btn-lg text-white border border-light border-opacity-25">@L["Explore features"] <i class="bi bi-arrow-down"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>@L["Today at the clinic"]</strong>
+                    <span class="pill py-1"><span class="dot" style="color:#5eead4"></span> @L["Live"]</span>
+                </div>
+                <div class="row-item"><span class="ic"><i class="bi bi-calendar2-check"></i></span><div><strong>@L["Appointments"]</strong><span>@L["Conflict-free scheduling"]</span></div></div>
+                <div class="row-item"><span class="ic"><i class="bi bi-clipboard2-pulse"></i></span><div><strong>@L["Consultations"]</strong><span>@L["Diagnosis & prescriptions"]</span></div></div>
+                <div class="row-item"><span class="ic"><i class="bi bi-printer"></i></span><div><strong>@L["Printable prescriptions"]</strong><span>@L["A4-ready, one click"]</span></div></div>
+                <div class="row-item"><span class="ic"><i class="bi bi-bell"></i></span><div><strong>@L["Patient notifications"]</strong><span>@L["Automatic email updates"]</span></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="mb-5">
+    <div class="text-center mb-4">
+        <span class="soft-badge primary mb-2">@L["Features"]</span>
+        <h2 class="fw-bold">@L["Everything your clinic needs"]</h2>
+        <p class="text-muted">@L["Designed for administrators, doctors and front-desk teams."]</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3"><div class="panel feature-card"><span class="icon-tile"><i class="bi bi-people"></i></span><h5>@L["Patient registry"]</h5><p>@L["Complete patient files with history, allergies and contact details."]</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="panel feature-card"><span class="icon-tile violet"><i class="bi bi-calendar-week"></i></span><h5>@L["Smart scheduling"]</h5><p>@L["Book, reschedule and track appointments with automatic conflict checks."]</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="panel feature-card"><span class="icon-tile green"><i class="bi bi-file-earmark-medical"></i></span><h5>@L["Medical records"]</h5><p>@L["Diagnoses, prescriptions and lab/X-ray attachments in one place."]</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="panel feature-card"><span class="icon-tile amber"><i class="bi bi-shield-lock"></i></span><h5>@L["Role-based security"]</h5><p>@L["Admins, doctors and receptionists each get the right access."]</p></div></div>
+    </div>
+</section>

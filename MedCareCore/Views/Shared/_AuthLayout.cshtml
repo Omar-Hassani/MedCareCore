@@ -1,0 +1,58 @@
+@using System.Globalization
+@{
+    var ui = CultureInfo.CurrentUICulture;
+    var rtl = ui.TextInfo.IsRightToLeft;
+}
+<!DOCTYPE html>
+<html lang="@ui.TwoLetterISOLanguageName" dir="@(rtl ? "rtl" : "ltr")">
+<head>
+    <partial name="_Head" />
+    <title>@ViewData["Title"] · @L["MedCare"]</title>
+</head>
+<body>
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span>@L["MedCare"]<small>@L["Clinic Suite"]</small></span>
+            </a>
+
+            <div>
+                <h2>@L["Care for your patients."] <span>@L["We handle the rest."]</span></h2>
+                <p class="lead mt-3">@L["One secure workspace for the whole clinic: front desk, doctors and administrators."]</p>
+
+                <div class="mt-4">
+                    <div class="auth-feature">
+                        <span class="ic"><i class="bi bi-calendar2-check"></i></span>
+                        <div><strong>@L["Smart scheduling"]</strong><span>@L["Automatic conflict detection for every doctor."]</span></div>
+                    </div>
+                    <div class="auth-feature">
+                        <span class="ic"><i class="bi bi-file-earmark-medical"></i></span>
+                        <div><strong>@L["Digital medical records"]</strong><span>@L["Diagnoses, prescriptions and lab attachments."]</span></div>
+                    </div>
+                    <div class="auth-feature">
+                        <span class="ic"><i class="bi bi-shield-lock"></i></span>
+                        <div><strong>@L["Role-based access"]</strong><span>@L["Admins, doctors and receptionists each see what they need."]</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="foot">&copy; @DateTime.Now.Year @L["MedCare Core"] · <span class="font-ar" lang="ar">برمجة وتصميم عمر محمود حساني</span></div>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-lang">
+                <partial name="_LanguageSwitch" />
+            </div>
+            <div class="auth-card fade-up">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
